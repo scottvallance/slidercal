@@ -1,5 +1,5 @@
 // Cache first per version; a new version installs alongside and takes over only when the user taps Update.
-const CACHE = "slidecal-20261119-235450";
+const CACHE = "slidecal-20261224-071715";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "fonts/dm-sans.woff2", "fonts/bricolage-grotesque.woff2"];
 let opened;
 const cacheP = () => opened || (opened = caches.open(CACHE));

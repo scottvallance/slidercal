@@ -83,19 +83,19 @@ img{max-width:100%}
 :root{
   --bg:#f2f4ef; --surface:#ffffff; --fg:#1a201b; --muted:#66705f; --line:#dde2d6; --track:#e5e9df;
   --accent:#2f6b4f; --on-accent:#ffffff; --danger:#b23a2b;
-  --c-snack:#eda100; --c-breakfast:#1baf7a; --c-lunch:#eb6834; --c-dinner:#2a78d6; --c-drinks:#e87ba4;
+  --c-snack:#eda100; --c-breakfast:#1baf7a; --c-lunch:#eb6834; --c-dinner:#2a78d6; --c-drinks:#e87ba4; --c-alcohol:#8a3fb8;
   --display:"Bricolage Grotesque",ui-rounded,"Avenir Next",system-ui,sans-serif;
   --body:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#121512; --surface:#1b201c; --fg:#e8ede4; --muted:#9aa595; --line:#2c332d; --track:#2a312b;
   --accent:#7cc79f; --on-accent:#0f1a13; --danger:#ef7d6c;
-  --c-snack:#c98500; --c-breakfast:#199e70; --c-lunch:#d95926; --c-dinner:#3987e5; --c-drinks:#d55181;
+  --c-snack:#c98500; --c-breakfast:#199e70; --c-lunch:#d95926; --c-dinner:#3987e5; --c-drinks:#d55181; --c-alcohol:#a873d6;
   color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#121512; --surface:#1b201c; --fg:#e8ede4; --muted:#9aa595; --line:#2c332d; --track:#2a312b;
   --accent:#7cc79f; --on-accent:#0f1a13; --danger:#ef7d6c;
-  --c-snack:#c98500; --c-breakfast:#199e70; --c-lunch:#d95926; --c-dinner:#3987e5; --c-drinks:#d55181;
+  --c-snack:#c98500; --c-breakfast:#199e70; --c-lunch:#d95926; --c-dinner:#3987e5; --c-drinks:#d55181; --c-alcohol:#a873d6;
   color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -133,6 +133,21 @@ button:focus-visible,input:focus-visible,select:focus-visible,.track:focus-visib
 .rows .pad{position:absolute;display:block;width:48px;height:48px;margin:-24px 0 0 -24px;padding:0}
 .rows .pad .knob{width:48px;height:48px}
 .rows .plab{position:absolute;display:flex;flex-direction:column;white-space:nowrap;pointer-events:none;line-height:1.2}
+.booze{position:absolute;bottom:0;width:112px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:8px;display:flex;flex-direction:column;gap:6px;--c:var(--c-alcohol)}
+.booze-top{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--muted);padding:0 2px}
+.booze-n{display:flex;align-items:baseline;gap:6px;padding:0 2px;line-height:1}
+.booze-n b{font-family:var(--display);font-weight:800;font-size:30px;font-variant-numeric:tabular-nums}
+.booze-n span{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.booze-btns{display:grid;grid-template-columns:1fr 1.4fr;gap:6px}
+.booze-btns button{height:44px;border:0;border-radius:12px;font-family:var(--display);font-weight:700;font-size:24px;line-height:1;cursor:pointer;touch-action:manipulation}
+.booze-btns .minus{background:var(--track);color:var(--fg)}
+.booze-btns .plus{background:var(--c);color:#fff;box-shadow:0 3px 10px color-mix(in srgb,var(--c) 40%,transparent)}
+.booze-btns button:disabled{opacity:.35;cursor:default;box-shadow:none}
+.booze-btns .plus:active{transform:scale(.96)}
+.settings select,.settings .sin{padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit}
+.settings .sin{width:96px;text-align:right}
+.settings .sunit{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px}
+.settings .shint{font-size:12px;color:var(--muted);margin-top:6px}
 .hand-btn{position:absolute;top:0;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:6px 12px;font-size:12px;cursor:pointer}
 .pad{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;padding:6px 0;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;min-width:0}
 .pad .knob{width:52px;height:52px;border-radius:50%;background:var(--c);box-shadow:0 3px 10px color-mix(in srgb,var(--c) 45%,transparent);display:grid;place-items:center;color:#fff;font-family:var(--display);font-weight:700;font-size:13px;transition:transform .12s}
@@ -419,6 +434,13 @@ details summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14p
       <h3>Settings</h3>
       <div class="srow"><span>Energy units</span>
         <div class="seg" id="s-unit" role="group" aria-label="Energy units"><button data-unit="kcal" aria-pressed="true">kcal</button><button data-unit="kJ" aria-pressed="false">kJ</button></div></div>
+      <div class="srow"><span>Usual drink</span>
+        <select id="s-dtype" aria-label="Usual alcoholic drink"></select></div>
+      <div class="srow"><span>Pour size</span>
+        <label class="sunit"><input class="sin" id="s-dml" type="number" inputmode="numeric" min="10" max="1500" step="5" aria-label="Pour size in millilitres"> ml</label></div>
+      <div class="srow"><span>Each drink adds</span>
+        <label class="sunit"><input class="sin" id="s-dkcal" type="number" inputmode="numeric" min="1" step="1" aria-label="Energy per drink"> <span id="s-dunit">kcal</span></label></div>
+      <div class="shint" id="s-dhint"></div>
       <div class="srow"><span>Meal buttons</span>
         <div class="seg" id="s-hand" role="group" aria-label="Meal button side"><button data-hand="left" aria-pressed="false">Left</button><button data-hand="right" aria-pressed="true">Right</button></div></div>
     </div>
@@ -500,6 +522,18 @@ const CATS = [
   {id:"snack",name:"Snack"},{id:"breakfast",name:"Breakfast"},{id:"lunch",name:"Lunch"},
   {id:"dinner",name:"Dinner"},{id:"drinks",name:"Drinks"}];
 const DEFAULT_CURVES = {snack:{max:700,g:1.6},breakfast:{max:1000,g:1.5},lunch:{max:1400,g:1.5},dinner:{max:1800,g:1.5},drinks:{max:800,g:1.7}};
+// Alcohol is counted in drinks with + and −, not slid. Each drink logs your usual pour's energy (set in Settings).
+const ALC = {id:"alcohol", name:"Alcohol"};
+const ALL_CATS = [...CATS, ALC];
+const catName = id => (ALL_CATS.find(c => c.id === id) || {name:id}).name;
+// kcal per 100 ml (rough typical values) and a usual pour
+const DRINK_TYPES = {
+  red:{name:"Red wine", per100:85, ml:150}, white:{name:"White wine", per100:82, ml:150}, rose:{name:"Rosé", per100:80, ml:150},
+  sparkling:{name:"Sparkling wine", per100:80, ml:150}, beer:{name:"Beer", per100:42, ml:425}, midbeer:{name:"Mid-strength beer", per100:33, ml:425},
+  lightbeer:{name:"Light beer", per100:27, ml:425}, cider:{name:"Cider", per100:45, ml:330}, spirits:{name:"Spirits, neat", per100:231, ml:30},
+  mixed:{name:"Spirit and soft drink", per100:68, ml:250}
+};
+const DEFAULT_DRINK = {type:"red", ml:150, kcal:null};
 const DEFAULT_TARGET = 2000;
 const COMMIT_MS = 3000;
 
@@ -524,6 +558,9 @@ const unitWord = () => isKJ() ? "kilojoules" : "kilocalories";
 // an AI answer's numbers are in the unit the prompt asked for (or the one the answer declares)
 const answerToKcal = (v, unit) => { v = +v; if (!(v > 0)) return null; return Math.round((unit || U()) === "kJ" ? v / KJ_PER_KCAL : v); };
 const clamp = (v,a,b) => Math.min(b,Math.max(a,v));
+const drinkPref = () => { const d = Object.assign({}, DEFAULT_DRINK, (state.prefs && state.prefs.drink) || {}); if (!DRINK_TYPES[d.type]) d.type = DEFAULT_DRINK.type; return d; };
+const drinkCalc = d => Math.round(DRINK_TYPES[d.type].per100 * d.ml / 100);
+const drinkKcal = (d = drinkPref()) => d.kcal > 0 ? Math.round(d.kcal) : drinkCalc(d);
 const round10 = k => k < 30 ? Math.round(k/5)*5 : Math.round(k/10)*10;
 
 // ---------- state ----------
@@ -791,6 +828,37 @@ const handBtn = document.createElement("button");
 handBtn.className = "hand-btn"; handBtn.type = "button";
 handBtn.addEventListener("click", () => { savePrefs({hand: hand() === "right" ? "left" : "right"}); layoutStar(); renderSettings(); });
 rowsEl.appendChild(handBtn);
+const booze = document.createElement("div");
+booze.className = "booze";
+booze.innerHTML = `<div class="booze-top"><span class="dot"></span>Alcohol</div>
+  <div class="booze-n"><b id="bz-n" aria-live="polite">0</b><span id="bz-k"></span></div>
+  <div class="booze-btns"><button type="button" class="minus" id="bz-minus" aria-label="Remove a drink">−</button><button type="button" class="plus" id="bz-plus" aria-label="Add a drink">+</button></div>`;
+rowsEl.appendChild(booze);
+const alcToday = () => state.entries.filter(e => e.cat === ALC.id && isToday(e.at));
+function renderBooze(today){
+  const a = today.filter(e => e.cat === ALC.id), sum = a.reduce((s,e) => s + e.kcal, 0);
+  $("#bz-n").textContent = a.length;
+  $("#bz-k").textContent = a.length ? `${fmt(sum)} ${U()}` : "drinks";
+  $("#bz-minus").disabled = !a.length;
+  $("#bz-plus").title = `Add ${DRINK_TYPES[drinkPref().type].name.toLowerCase()}, ${drinkPref().ml} ml (${fmt(drinkKcal())} ${U()})`;
+}
+// back-dated drinks start at 6 pm and step a minute apart so each stays its own entry
+function drinkTime(){
+  if (viewingToday()) return Date.now();
+  const d = new Date(viewDay); d.setHours(18, alcToday().length, 0, 0); return d.getTime();
+}
+$("#bz-plus").addEventListener("click", async () => {
+  if (!store) return;
+  if (pending) commitPending();
+  const d = drinkPref();
+  try { await store.addEntry({cat:ALC.id, kcal:drinkKcal(d), at:drinkTime(), type:d.type, ml:d.ml}); }
+  catch(e){ setStatus("Couldn't save that drink. Check your connection and try again."); }
+});
+$("#bz-minus").addEventListener("click", async () => {
+  const last = alcToday().sort((a,b) => b.at - a.at)[0];
+  if (!last || !store) return;
+  try { await store.delEntry(last.id); } catch(e){ setStatus("Couldn't remove that drink. Try again in a moment."); }
+});
 // quarter-circle fan around the corner: snack at the top of the arc, drinks along the bottom
 function layoutStar(){
   const W = rowsEl.clientWidth, H = rowsEl.clientHeight; if (!W) return;
@@ -808,6 +876,15 @@ function layoutStar(){
   });
   handBtn.textContent = right ? "⇆ Move to left" : "Move to right ⇆";
   handBtn.style.left = right ? "0" : "auto"; handBtn.style.right = right ? "auto" : "0";
+  booze.style.left = right ? "0" : "auto"; booze.style.right = right ? "auto" : "0";
+  // the drinks counter sits in the opposite bottom corner, as wide as the fan's labels allow; on narrow screens it moves up
+  const box = rowsEl.getBoundingClientRect(), bh = booze.offsetHeight || 130;
+  const parts = [...rowsEl.querySelectorAll(".pad, .pad .plab")].map(el => el.getBoundingClientRect());
+  const room = (y0, y1) => Math.min(112, ...parts.filter(r => r.bottom - box.top > y0 && r.top - box.top < y1)
+    .map(r => right ? r.left - box.left - 8 : box.right - r.right - 8));
+  const low = room(H - bh, H), high = room(40, 40 + bh), useLow = low >= 96 || low >= high;
+  booze.style.width = Math.max(84, useLow ? low : high) + "px";
+  booze.style.top = useLow ? "auto" : "40px"; booze.style.bottom = useLow ? "0" : "auto";
 }
 addEventListener("resize", layoutStar);
 
@@ -881,18 +958,19 @@ function renderToday(){
   const left = TARGET - total;
   $("#left").textContent = left >= 0 ? fmt(left) : `+${fmt(-left)} over`;
   const bar = $("#bar"); bar.innerHTML = "";
-  CATS.forEach(c => {
+  ALL_CATS.forEach(c => {
     const sum = today.filter(e => e.cat === c.id).reduce((s,e) => s+e.kcal, 0);
-    rows[c.id].today.textContent = sum ? fmt(sum) : "";
+    if (rows[c.id]) rows[c.id].today.textContent = sum ? fmt(sum) : "";
     if (sum){ const s = document.createElement("span"); s.style.width = Math.min(100, sum / Math.max(TARGET,total) * 100) + "%"; s.style.background = `var(--c-${c.id})`; bar.appendChild(s); }
   });
   $("#count").textContent = today.length ? `${today.length} ${today.length===1?"entry":"entries"}` : "";
+  renderBooze(today);
   const log = $("#log"); log.innerHTML = "";
   if (!today.length){ log.innerHTML = `<li class="empty" style="display:block;border:0">${onToday ? "Nothing yet. Press a meal above, slide, and let go; it logs after a few seconds unless you tap Undo." : "Nothing logged this day. Press a meal above and slide to add what you had."}</li>`; return; }
   today.slice().reverse().forEach(e => {
-    const c = CATS.find(x => x.id === e.cat) || {name:e.cat};
     const li = document.createElement("li");
-    li.innerHTML = `<span class="dot" style="--c:var(--c-${e.cat})"></span><span class="t">${c.name} · ${new Date(e.at).toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})}</span><span class="k num">${fmt(e.kcal)}</span><button class="x" aria-label="Delete entry">×</button>`;
+    const what = e.cat === ALC.id && DRINK_TYPES[e.type] ? `${DRINK_TYPES[e.type].name}, ${e.ml} ml` : catName(e.cat);
+    li.innerHTML = `<span class="dot" style="--c:var(--c-${e.cat})"></span><span class="t">${what} · ${new Date(e.at).toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})}</span><span class="k num">${fmt(e.kcal)}</span><button class="x" aria-label="Delete entry">×</button>`;
     li.querySelector("button").addEventListener("click", () => store.delEntry(e.id));
     log.appendChild(li);
   });
@@ -1383,31 +1461,33 @@ const startOfDay = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 document.querySelectorAll("#h-mode button").forEach(b => b.addEventListener("click", () => { histMode = b.dataset.mode; renderHistory(); }));
 function histBuckets(){
   const byDay = {};
-  state.entries.forEach(e => { const k = dayKey(e.at); (byDay[k] = byDay[k] || {})[e.cat] = ((byDay[k] || {})[e.cat] || 0) + e.kcal; });
+  const drinksByDay = {};
+  state.entries.forEach(e => { const k = dayKey(e.at); (byDay[k] = byDay[k] || {})[e.cat] = ((byDay[k] || {})[e.cat] || 0) + e.kcal; if (e.cat === ALC.id) drinksByDay[k] = (drinksByDay[k] || 0) + 1; });
   const today = startOfDay(new Date()), out = [];
   if (histMode === "days"){
     for (let i = 13; i >= 0; i--){
       const d = new Date(today); d.setDate(d.getDate() - i);
       const sums = byDay[dayKey(d)] || {};
-      out.push({d, label: d.getDate() + "", long: d.toLocaleDateString(undefined,{weekday:"short", day:"numeric", month:"short"}), sums, days: Object.keys(sums).length ? 1 : 0});
+      out.push({d, label: d.getDate() + "", long: d.toLocaleDateString(undefined,{weekday:"short", day:"numeric", month:"short"}), sums, days: Object.keys(sums).length ? 1 : 0, drinks: drinksByDay[dayKey(d)] || 0});
     }
   } else {
     const monday = new Date(today); monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
     for (let w = 11; w >= 0; w--){
       const start = new Date(monday); start.setDate(start.getDate() - w*7);
-      const tot = {}; let logged = 0;
+      const tot = {}; let logged = 0, drinks = 0;
       for (let i = 0; i < 7; i++){
         const d = new Date(start); d.setDate(d.getDate() + i); if (d > today) break;
-        const sm = byDay[dayKey(d)]; if (!sm) continue; logged++;
+        const sm = byDay[dayKey(d)]; if (!sm) continue; logged++; drinks += drinksByDay[dayKey(d)] || 0;
         Object.entries(sm).forEach(([c,v]) => tot[c] = (tot[c] || 0) + v);
       }
       const sums = {}; Object.entries(tot).forEach(([c,v]) => sums[c] = v / Math.max(1, logged));
-      out.push({d:start, label: start.getDate() + " " + start.toLocaleDateString(undefined,{month:"short"}), long: "Week of " + start.toLocaleDateString(undefined,{day:"numeric", month:"short"}) + (logged ? ` · avg of ${logged} logged ${logged===1?"day":"days"}` : ""), sums, days: logged});
+      out.push({d:start, label: start.getDate() + " " + start.toLocaleDateString(undefined,{month:"short"}), long: "Week of " + start.toLocaleDateString(undefined,{day:"numeric", month:"short"}) + (logged ? ` · avg of ${logged} logged ${logged===1?"day":"days"}` : ""), sums, days: logged, drinks});
     }
   }
-  out.forEach(b => b.total = CATS.reduce((s,c) => s + (b.sums[c.id] || 0), 0));
+  out.forEach(b => b.total = ALL_CATS.reduce((s,c) => s + (b.sums[c.id] || 0), 0));
   return out;
 }
+const drinksLabel = b => b.drinks ? ` (${b.drinks} ${b.drinks === 1 ? "drink" : "drinks"}${histMode === "weeks" ? " that week" : ""})` : "";
 function renderHistory(){
   document.querySelectorAll("#h-mode button").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === histMode));
   const B = histBuckets(), T = state.target;
@@ -1430,7 +1510,7 @@ function renderHistory(){
   for (let u = 0; u <= ymax * f + 0.5; u += step){ const v = u / f; g += `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${L-6}" y="${y(v)+3.5}" text-anchor="end" font-size="10" fill="var(--muted)">${u >= 1000 ? (u/1000) + "k" : u}</text>`; }
   B.forEach((b,i) => {
     const cx = L + band * (i + .5), x0 = cx - bw/2;
-    let acc = 0; const segs = CATS.filter(c => b.sums[c.id] > 0);
+    let acc = 0; const segs = ALL_CATS.filter(c => b.sums[c.id] > 0);
     segs.forEach((c,si) => {
       const v = b.sums[c.id], y1 = y(acc + v), y0 = y(acc); acc += v;
       const gap = si < segs.length - 1 ? 2 : 0;   // 2px surface gap between stacked segments
@@ -1440,6 +1520,7 @@ function renderHistory(){
         g += `<path d="M${x0} ${yBot} V${yTop + r} Q${x0} ${yTop} ${x0 + r} ${yTop} H${x0 + bw - r} Q${x0 + bw} ${yTop} ${x0 + bw} ${yTop + r} V${yBot} Z" fill="var(--c-${c.id})"/>`;
       } else g += `<rect x="${x0}" y="${yTop}" width="${bw}" height="${h}" fill="var(--c-${c.id})"/>`;
     });
+    if (b.drinks) g += `<text x="${cx}" y="${y(b.total) - 4}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--c-alcohol)">${b.drinks}</text>`;
     const showLabel = histMode === "days" ? (i % 2 === (B.length - 1) % 2) : (i % 3 === (B.length - 1) % 3);
     if (showLabel) g += `<text x="${cx}" y="${H - 8}" text-anchor="middle" font-size="10" fill="var(--muted)">${b.label}</text>`;
   });
@@ -1452,7 +1533,7 @@ function renderHistory(){
   const showTip = i => {
     const b = B[i];
     svg.querySelectorAll(".hit").forEach(h => h.classList.toggle("on", +h.dataset.i === i));
-    tip.innerHTML = `<h4></h4><div><span>Total</span><b>${fmt(b.total)}</b></div>` + CATS.filter(c => b.sums[c.id]).map(c => `<div><span><span class="dot" style="--c:var(--c-${c.id})"></span>${c.name}</span><b>${fmt(b.sums[c.id])}</b></div>`).join("");
+    tip.innerHTML = `<h4></h4><div><span>Total</span><b>${fmt(b.total)}</b></div>` + ALL_CATS.filter(c => b.sums[c.id]).map(c => `<div><span><span class="dot" style="--c:var(--c-${c.id})"></span>${c.name}${c.id === ALC.id ? drinksLabel(b) : ""}</span><b>${fmt(b.sums[c.id])}</b></div>`).join("");
     tip.querySelector("h4").textContent = b.long;
     tip.hidden = false;
     const scale = wrap.clientWidth / W, bx = (L + band * (i + .5)) * scale;
@@ -1465,9 +1546,9 @@ function renderHistory(){
   });
   svg.onpointerleave = e => { if (e.pointerType === "mouse"){ tip.hidden = true; svg.querySelectorAll(".hit").forEach(h => h.classList.remove("on")); } };
 
-  $("#h-legend").innerHTML = CATS.map(c => `<span><span class="dot" style="--c:var(--c-${c.id})"></span>${c.name}</span>`).join("") + `<span><span class="tline"></span>Target</span>`;
-  $("#h-table").innerHTML = `<thead><tr><th>${histMode==="days"?"Day":"Week"}</th>${CATS.map(c => `<th>${c.name}</th>`).join("")}<th>Total</th></tr></thead><tbody>` +
-    B.slice().reverse().map(b => `<tr><td>${b.long.replace(/ · .*/,"")}</td>${CATS.map(c => `<td>${b.sums[c.id] ? fmt(b.sums[c.id]) : ""}</td>`).join("")}<td class="${b.total > T ? "over" : ""}">${b.days ? fmt(b.total) : "–"}</td></tr>`).join("") + `</tbody>`;
+  $("#h-legend").innerHTML = ALL_CATS.map(c => `<span><span class="dot" style="--c:var(--c-${c.id})"></span>${c.name}</span>`).join("") + `<span><b style="color:var(--c-alcohol)">2</b>drinks ${histMode === "weeks" ? "that week" : "that day"}</span><span><span class="tline"></span>Target</span>`;
+  $("#h-table").innerHTML = `<thead><tr><th>${histMode==="days"?"Day":"Week"}</th>${ALL_CATS.map(c => `<th>${c.name}</th>`).join("")}<th>Total</th></tr></thead><tbody>` +
+    B.slice().reverse().map(b => `<tr><td>${b.long.replace(/ · .*/,"")}</td>${ALL_CATS.map(c => `<td>${b.sums[c.id] ? fmt(b.sums[c.id]) : ""}${c.id === ALC.id && b.drinks ? `<br><small style="color:var(--c-alcohol)">${b.drinks} ${b.drinks === 1 ? "drink" : "drinks"}</small>` : ""}</td>`).join("")}<td class="${b.total > T ? "over" : ""}">${b.days ? fmt(b.total) : "–"}</td></tr>`).join("") + `</tbody>`;
 }
 
 // ---------- backup ----------
@@ -1501,7 +1582,7 @@ async function importBackup(text){
   const haveE = new Set(state.entries.map(e => e.at + ":" + e.cat)), haveC = new Set(state.calib.map(e => e.at + ":" + e.cat));
   let added = 0;
   try {
-    for (const e of (d.entries || [])) if (e && e.at && e.cat && e.kcal > 0 && !haveE.has(e.at + ":" + e.cat)){ await store.addEntry({cat:e.cat, pos:e.pos ?? null, kcal:e.kcal, at:e.at}); added++; }
+    for (const e of (d.entries || [])) if (e && e.at && e.cat && e.kcal > 0 && !haveE.has(e.at + ":" + e.cat)){ await store.addEntry({cat:e.cat, pos:e.pos ?? null, kcal:e.kcal, at:e.at, ...(e.cat === ALC.id ? {type:e.type ?? null, ml:e.ml ?? null} : {})}); added++; }
     for (const e of (d.calib || [])) if (e && e.at && e.cat && !haveC.has(e.at + ":" + e.cat)) await store.addCalib(e);
     if (d.curves) await store.setCurves(d.curves);
     if (d.prefs) await store.setPrefs({...d.prefs, setupV2Done:true});
@@ -1520,7 +1601,20 @@ function renderSettings(){
   document.querySelectorAll("#s-unit button").forEach(b => b.setAttribute("aria-pressed", b.dataset.unit === U()));
   document.querySelectorAll("#s-hand button").forEach(b => b.setAttribute("aria-pressed", b.dataset.hand === hand()));
   document.querySelectorAll("[data-unit-ph]").forEach(i => i.placeholder = U());
+  const d = drinkPref(), sel = $("#s-dtype");
+  if (!sel.options.length) sel.innerHTML = Object.entries(DRINK_TYPES).map(([k,t]) => `<option value="${k}">${t.name}</option>`).join("");
+  sel.value = d.type;
+  if (document.activeElement !== $("#s-dml")) $("#s-dml").value = d.ml;
+  if (document.activeElement !== $("#s-dkcal")) $("#s-dkcal").value = toU(drinkKcal(d));
+  $("#s-dunit").textContent = U();
+  $("#s-dhint").textContent = d.kcal > 0
+    ? `Your own figure. A typical ${d.ml} ml ${DRINK_TYPES[d.type].name.toLowerCase()} is about ${fmt(drinkCalc(d))} ${U()}. Change the drink or pour size to go back to the estimate.`
+    : `Estimated for ${d.ml} ml of ${DRINK_TYPES[d.type].name.toLowerCase()}. Type your own figure if you know it. Drinks you've already logged keep their value.`;
 }
+const saveDrink = patch => { savePrefs({drink: {...drinkPref(), ...patch}}); renderSettings(); renderToday(); };
+$("#s-dtype").addEventListener("change", e => saveDrink({type: e.target.value, ml: DRINK_TYPES[e.target.value].ml, kcal: null}));
+$("#s-dml").addEventListener("change", e => { const v = Math.round(+e.target.value); if (v >= 10 && v <= 1500) saveDrink({ml: v, kcal: null}); else renderSettings(); });
+$("#s-dkcal").addEventListener("change", e => { const u = +e.target.value, v = fromU(u), d = drinkPref(); if (v > 0 && v < 3000) saveDrink({kcal: u === toU(drinkCalc(d)) ? null : v}); else renderSettings(); });
 document.querySelectorAll("#s-unit button").forEach(b => b.addEventListener("click", () => {
   savePrefs({unit: b.dataset.unit}); renderSettings(); renderToday(); renderCal(); renderFoods(); renderHistory();
 }));
@@ -1545,18 +1639,18 @@ function useLocal(note){
 }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(layoutStar);
 // Installed app: the data is in this browser, so draw the Log once with it straight away.
-if (!window.claude) useLocal("Saved on this device only · version 20261119-235450");
+if (!window.claude) useLocal("Saved on this device only · version 20261224-071715");
 else {
 renderToday(); renderTicks(); layoutStar();
 window.claude.use("sample").then(fn => { sampleFn = fn; updateSetupButtons(); }).catch(() => {});
-const fallbackTimer = setTimeout(() => useLocal("Saved on this device only · version 20261119-235450"), 10000);
+const fallbackTimer = setTimeout(() => useLocal("Saved on this device only · version 20261224-071715"), 10000);
 window.claude.use("db").then(db => {
   clearTimeout(fallbackTimer);
-  if (!db){ useLocal("Saved on this device only · version 20261119-235450"); return; }
+  if (!db){ useLocal("Saved on this device only · version 20261224-071715"); return; }
   usedDb = true; store = dbStore(db);
   const slow = setTimeout(() => setStatus("Can't reach your saved data yet. New entries will sync when it reconnects."), 10000);
   store.subscribe(onData, e => { clearTimeout(slow); setStatus("Sync stopped. Reload the page to reconnect."); }, () => { clearTimeout(slow); setStatus("Synced to your account"); });
-}).catch(() => useLocal("Saved on this device only · version 20261119-235450"));
+}).catch(() => useLocal("Saved on this device only · version 20261224-071715"));
 }
 })();
 </script>
